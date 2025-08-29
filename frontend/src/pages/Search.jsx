@@ -13,6 +13,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import React, { useEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
+import { apiFetch } from "@/lib/api"
 
 const Search = () => {
   const location = useLocation()
@@ -21,7 +22,7 @@ const Search = () => {
   const [sidebarData, setSidebarData] = useState({
     searchTerm: "",
     sort: "desc",
-    category: "",
+    category: "all",
   })
 
   //   console.log(sidebarData)
@@ -42,12 +43,12 @@ const Search = () => {
     console.log(searchTermFromUrl)
 
     if (searchTermFromUrl || sortFromUrl || categoryFromUrl) {
-      setSidebarData({
-        ...sidebarData,
+      setSidebarData((prev) => ({
+        ...prev,
         searchTerm: searchTermFromUrl || "",
-        sort: sortFromUrl || "",
-        category: categoryFromUrl || "",
-      })
+        sort: sortFromUrl || "desc",
+        category: categoryFromUrl || "all",
+      }))
     }
 
     const fetchPosts = async () => {
@@ -55,7 +56,7 @@ const Search = () => {
 
       const searchQuery = urlParams.toString()
 
-      const res = await fetch(`/api/post/getposts?${searchQuery}`)
+      const res = await apiFetch(`/api/post/getposts?${searchQuery}`)
 
       if (!res.ok) {
         setLoading(false)
@@ -91,7 +92,11 @@ const Search = () => {
 
     urlParams.set("searchTerm", sidebarData.searchTerm)
     urlParams.set("sort", sidebarData.sort)
-    urlParams.set("category", sidebarData.category)
+    if (sidebarData.category === "all") {
+      urlParams.delete("category")
+    } else {
+      urlParams.set("category", sidebarData.category)
+    }
 
     const searchQuery = urlParams.toString()
 
@@ -107,7 +112,7 @@ const Search = () => {
 
     const searchQuery = urlParams.toString()
 
-    const res = await fetch(`/api/post/getposts?${searchQuery}`)
+    const res = await apiFetch(`/api/post/getposts?${searchQuery}`)
 
     if (!res.ok) {
       return
@@ -189,9 +194,16 @@ const Search = () => {
                 <SelectGroup>
                   <SelectLabel>Category:</SelectLabel>
 
-                  <SelectItem value="worldnews">World News</SelectItem>
-                  <SelectItem value="sportsnews">Sports News</SelectItem>
-                  <SelectItem value="localnews">Local News</SelectItem>
+                  <SelectItem value="all">All</SelectItem>
+                  <SelectItem value="Technology">Technology</SelectItem>
+                  <SelectItem value="Environment">Environment</SelectItem>
+                  <SelectItem value="Health">Health</SelectItem>
+                  <SelectItem value="Business">Business</SelectItem>
+                  <SelectItem value="Science">Science</SelectItem>
+                  <SelectItem value="Sports">Sports</SelectItem>
+                  <SelectItem value="Education">Education</SelectItem>
+                  <SelectItem value="Entertainment">Entertainment</SelectItem>
+                  <SelectItem value="uncategorized">Uncategorized</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>

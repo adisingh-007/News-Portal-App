@@ -36,7 +36,7 @@ const About = () => {
           Meet Our Team
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
           <div className="text-center">
             <img
               src="https://cdn-icons-png.flaticon.com/128/3135/3135715.png"
@@ -45,7 +45,7 @@ const About = () => {
             />
 
             <h3 className="text-xl font-semibold text-gray-700">
-              Jaime Lannister
+              Aditya Singh
             </h3>
 
             <p className="text-gray-500">CEO</p>
@@ -59,25 +59,13 @@ const About = () => {
             />
 
             <h3 className="text-xl font-semibold text-gray-700">
-              Cersei Lannister
+              Anshul Raj
             </h3>
 
             <p className="text-gray-500">CTO</p>
           </div>
 
-          <div className="text-center">
-            <img
-              src="https://cdn-icons-png.flaticon.com/128/6997/6997662.png"
-              alt="Team member"
-              className="w-32 h-32 rounded-full mx-auto mb-4"
-            />
-
-            <h3 className="text-xl font-semibold text-gray-700">
-              Daenerys Targaryen
-            </h3>
-
-            <p className="text-gray-500">Lead Designer</p>
-          </div>
+          
         </div>
       </div>
     </div>

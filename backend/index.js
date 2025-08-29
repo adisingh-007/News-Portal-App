@@ -8,8 +8,15 @@ import authRoutes from "./routes/auth.route.js"
 import userRoutes from "./routes/user.route.js"
 import postRoutes from "./routes/post.route.js"
 import commentRoutes from "./routes/comment.route.js"
+import newsRoutes from "./routes/news.route.js"
 
 dotenv.config()
+
+// Resolve __dirname in ES modules
+import path from 'path'
+import { fileURLToPath } from 'url'
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 console.log("Starting server...")
 console.log("MONGO_URI exists:", !!process.env.MONGO_URI)
@@ -42,9 +49,24 @@ process.on('SIGINT', async () => {
 
 const app = express()
 
-// CORS middleware
+// If behind reverse proxy (e.g., Vercel, Render, Nginx), trust proxy for correct protocol/ip
+app.set('trust proxy', 1)
+
+// CORS middleware (dev + prod)
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  process.env.CLIENT_URL // e.g., https://your-frontend-domain.com
+].filter(Boolean)
+
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:3000'],
+  origin: function (origin, callback) {
+    // Allow REST tools and same-origin
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+    return callback(new Error('Not allowed by CORS'))
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'Cookie']
@@ -54,14 +76,15 @@ app.use(cors({
 app.use(express.json())
 app.use(cookieParser())
 
-// Serve static files from uploads directory
-app.use('/api/uploads', express.static('uploads'))
+// Serve static files from uploads directory (works in prod too)
+app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')))
 
 // Routes
 app.use("/api/auth", authRoutes)
 app.use("/api/user", userRoutes)
 app.use("/api/post", postRoutes)
 app.use("/api/comment", commentRoutes)
+app.use("/api/news", newsRoutes)
 
 // Basic health check route
 app.get('/api/health', (req, res) => {

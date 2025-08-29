@@ -4,7 +4,7 @@ import fs from "fs"
 import { errorHandler } from "../utils/error.js"
 
 // Create uploads directory if it doesn't exist
-const uploadsDir = "./uploads"
+const uploadsDir = path.resolve(process.cwd(), 'uploads')
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true })
 }
@@ -55,13 +55,16 @@ export const uploadImage = (req, res, next) => {
       return next(errorHandler(400, 'No image file provided'))
     }
 
-    // Return the image URL
-    const imageUrl = `http://localhost:5000/api/uploads/${req.file.filename}`
+    // Return the image URL. Use host header to support deployments behind domains.
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol
+    const host = req.get('host')
+    const baseUrl = `${protocol}://${host}`
+    const imageUrl = `${baseUrl}/api/uploads/${req.file.filename}`
     
     res.status(200).json({
       success: true,
       message: 'Image uploaded successfully',
-      imageUrl: imageUrl
+      imageUrl
     })
   })
 }

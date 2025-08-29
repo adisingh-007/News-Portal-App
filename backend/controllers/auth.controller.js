@@ -61,7 +61,14 @@ export const signin = async (req, res, next) => {
 
     const { password: pass, ...rest } = validUser._doc
 
-    res.status(200).cookie("access_token", token, { httpOnly: true }).json(rest)
+    const isProd = process.env.NODE_ENV === 'production'
+    const cookieOptions = {
+      httpOnly: true,
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
+    }
+
+    res.status(200).cookie("access_token", token, cookieOptions).json(rest)
   } catch (error) {
     next(error)
   }
@@ -81,11 +88,16 @@ export const google = async (req, res, next) => {
 
       const { password: pass, ...rest } = user._doc
 
+      const isProd = process.env.NODE_ENV === 'production'
+      const cookieOptions = {
+        httpOnly: true,
+        sameSite: isProd ? 'none' : 'lax',
+        secure: isProd,
+      }
+
       return res
         .status(200)
-        .cookie("access_token", token, {
-          httpOnly: true,
-        })
+        .cookie("access_token", token, cookieOptions)
         .json(rest)
     }
 
@@ -113,11 +125,16 @@ export const google = async (req, res, next) => {
 
     const { password: pass, ...rest } = newUser._doc
 
+    const isProd = process.env.NODE_ENV === 'production'
+    const cookieOptions = {
+      httpOnly: true,
+      sameSite: isProd ? 'none' : 'lax',
+      secure: isProd,
+    }
+
     return res
       .status(200)
-      .cookie("access_token", token, {
-        httpOnly: true,
-      })
+      .cookie("access_token", token, cookieOptions)
       .json(rest)
   } catch (error) {
     next(error)

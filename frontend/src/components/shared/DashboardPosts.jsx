@@ -34,7 +34,10 @@ const DashboardPosts = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const res = await fetch(`/api/post/getposts?userId=${currentUser._id}`)
+        // Admins should see all posts, not just their own
+        const res = await fetch('/api/post/getposts?sort=desc', {
+          credentials: 'include'
+        })
 
         const data = await res.json()
 
@@ -59,9 +62,9 @@ const DashboardPosts = () => {
     const startIndex = userPosts.length
 
     try {
-      const res = await fetch(
-        `/api/post/getposts?userId=${currentUser._id}&startIndex=${startIndex}`
-      )
+      const res = await fetch(`/api/post/getposts?startIndex=${startIndex}&sort=desc`, {
+        credentials: 'include'
+      })
 
       const data = await res.json()
 

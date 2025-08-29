@@ -16,11 +16,11 @@ const createAdminUser = async () => {
     console.log("🧹 Cleared existing user")
 
     // Create new admin user
-    const hashedPassword = bcryptjs.hashSync("Adisingh@1590", 10)
+    const hashedPassword = bcryptjs.hashSync("admin@1234", 10)
     
     const adminUser = new User({
-      username: "adisingh1040",
-      email: "adisingh1040@gmail.com",
+      username: "admin@1234",
+      email: "admin@gmail.com",
       password: hashedPassword,
       isAdmin: true,
       profilePicture: "https://cdn-icons-png.flaticon.com/128/3177/3177440.png"

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import React, { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
+import { apiFetch } from "@/lib/api"
 
 const PostDetails = () => {
   const { postSlug } = useParams()
@@ -30,9 +31,7 @@ const PostDetails = () => {
         setLoading(true)
         setError(false)
 
-        const res = await fetch(`/api/post/getposts?slug=${postSlug}`, {
-          credentials: 'include' // Include cookies for authentication
-        })
+        const res = await apiFetch(`/api/post/getposts?slug=${postSlug}`)
         const data = await res.json()
 
         if (!res.ok) {

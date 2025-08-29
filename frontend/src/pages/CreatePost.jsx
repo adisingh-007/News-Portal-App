@@ -11,10 +11,15 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 import { getFilePreview, uploadFile } from "@/lib/appwrite/uploadImage"
-import React, { useState } from "react"
-import ReactQuill from "react-quill"
-import "react-quill/dist/quill.snow.css"
+import React, { useState, lazy, Suspense } from "react"
+
+// Lazy load ReactQuill to avoid compatibility issues
+const ReactQuill = lazy(() => import('react-quill'))
+
+// Import Quill styles
+import "react-quill/dist/quill.snow.css";
 import { useNavigate } from "react-router-dom"
+import { apiFetch } from "@/lib/api"
 
 const CreatePost = () => {
   const { toast } = useToast()
@@ -45,9 +50,8 @@ const CreatePost = () => {
       formData.append('image', file)
 
       // Upload to local backend instead of Appwrite
-      const response = await fetch('/api/post/upload-image', {
+      const response = await apiFetch('/api/post/upload-image', {
         method: 'POST',
-        credentials: 'include', // Include cookies for authentication
         body: formData
       })
 
@@ -75,10 +79,9 @@ const CreatePost = () => {
     e.preventDefault()
 
     try {
-      const res = await fetch("/api/post/create", {
+      const res = await apiFetch("/api/post/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include", // Include cookies for authentication
         body: JSON.stringify(formData),
       })
 
@@ -143,9 +146,15 @@ const CreatePost = () => {
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Category</SelectLabel>
-                <SelectItem value="worldnews">World News</SelectItem>
-                <SelectItem value="sportsnews">Sports News</SelectItem>
-                <SelectItem value="localnews">Local News</SelectItem>
+                <SelectItem value="Technology">Technology</SelectItem>
+                <SelectItem value="Environment">Environment</SelectItem>
+                <SelectItem value="Health">Health</SelectItem>
+                <SelectItem value="Business">Business</SelectItem>
+                <SelectItem value="Science">Science</SelectItem>
+                <SelectItem value="Sports">Sports</SelectItem>
+                <SelectItem value="Education">Education</SelectItem>
+                <SelectItem value="Entertainment">Entertainment</SelectItem>
+                <SelectItem value="uncategorized">Uncategorized</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -177,15 +186,17 @@ const CreatePost = () => {
           />
         )}
 
-        <ReactQuill
-          theme="snow"
-          placeholder="Write something here..."
-          className="h-72  mb-12"
-          required
-          onChange={(value) => {
-            setFormData({ ...formData, content: value })
-          }}
-        />
+        <Suspense fallback={<div>Loading editor...</div>}>
+          <ReactQuill
+            theme="snow"
+            placeholder="Write something here..."
+            className="h-72  mb-12"
+            required
+            onChange={(value) => {
+              setFormData({ ...formData, content: value })
+            }}
+          />
+        </Suspense>
 
         <Button
           type="submit"

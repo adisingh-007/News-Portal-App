@@ -4,39 +4,34 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
 import React, { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
+import { apiFetch } from "@/lib/api"
 
 const Home = () => {
   const [posts, setPosts] = useState([])
+  const [news, setNews] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  console.log("Home component rendered")
-  console.log("Posts:", posts)
-
   useEffect(() => {
-    const fetchPosts = async () => {
+    const fetchData = async () => {
       try {
-        console.log("Fetching posts...")
-        const res = await fetch("/api/post/getposts?limit=6")
-        console.log("Response status:", res.status)
-        
-        const data = await res.json()
-        console.log("Response data:", data)
+        // Fetch recent posts from your DB
+        const resPosts = await apiFetch("/api/post/getposts?limit=6")
+        const dataPosts = await resPosts.json()
+        if (resPosts.ok) setPosts(dataPosts.posts)
 
-        if (res.ok) {
-          setPosts(data.posts)
-        } else {
-          setError(`API Error: ${res.status}`)
-        }
+        // Fetch external news (top headlines)
+        const resNews = await apiFetch("/api/news/top-headlines?category=Technology")
+        const dataNews = await resNews.json()
+        if (resNews.ok) setNews(dataNews.articles || [])
       } catch (err) {
-        console.error("Fetch error:", err)
         setError(`Network Error: ${err.message}`)
       } finally {
         setLoading(false)
       }
     }
 
-    fetchPosts()
+    fetchData()
   }, [])
 
   if (loading) {
@@ -61,7 +56,7 @@ const Home = () => {
 
         <p className="text-gray-500 mt-1 italic">Stay informed, stay ahead.</p>
 
-        <Link to={"/search"}>
+        <Link to={"/search?sort=desc&category=&searchTerm="}>
           <Button className="bg-yellow-400 hover:bg-yellow-600 text-black py-3 px-6 rounded-full font-semibold shadow-lg flex items-center gap-2 w-fit">
             View all posts <ArrowRight className="h-5 w-5" />
           </Button>
@@ -118,11 +113,31 @@ const Home = () => {
             </div>
 
             <Link
-              to={"/search"}
+              to={"/search?sort=desc&category=&searchTerm="}
               className="text-lg hover:underline text-center font-semibold"
             >
               View all news
             </Link>
+          </div>
+        )}
+
+        {news && news.length > 0 && (
+          <div className="flex flex-col gap-6">
+            <h2 className="text-2xl font-bold text-slate-700">Top Headlines</h2>
+            <div className="flex flex-wrap gap-4">
+              {news.slice(0,6).map((n) => (
+                <a key={n._id} href={n.externalUrl} target="_blank" rel="noreferrer" className="bg-white hover:shadow-lg transition-shadow overflow-hidden rounded-lg w-full sm:w-[330px] border border-gray-400">
+                  <div className="block h-[250px] w-full overflow-hidden">
+                    <img src={n.image} alt={n.title} className="w-full h-full object-cover bg-gray-200" />
+                  </div>
+                  <div className="p-3 flex flex-col gap-2">
+                    <p className="text-lg font-semibold line-clamp-2 text-slate-700">{n.title}</p>
+                    <span className="italic text-[16px] text-slate-600">{n.category || 'News'}</span>
+                    <span className="text-slate-700 border border-slate-500 text-center py-2 rounded-md mt-auto">Read Source</span>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
         )}
       </div>

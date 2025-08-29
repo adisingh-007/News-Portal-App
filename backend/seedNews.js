@@ -212,9 +212,30 @@ const seedDatabase = async () => {
         .replace(/[^a-zA-Z0-9-]/g, "")
     }))
 
-    // Insert sample posts
-    await Post.insertMany(posts)
-    console.log(`✅ Created ${posts.length} sample posts`)
+    // Avoid duplicates by checking existing titles/slugs
+    const titles = posts.map(p => p.title)
+    const slugs = posts.map(p => p.slug)
+    const existing = await Post.find({
+      $or: [
+        { title: { $in: titles } },
+        { slug: { $in: slugs } }
+      ]
+    }, 'title slug')
+
+    const existingTitleSet = new Set(existing.map(e => e.title))
+    const existingSlugSet = new Set(existing.map(e => e.slug))
+
+    const newPosts = posts.filter(p => !existingTitleSet.has(p.title) && !existingSlugSet.has(p.slug))
+
+    if (newPosts.length === 0) {
+      console.log('ℹ️  No new posts to insert. Sample posts already exist.')
+      mongoose.connection.close()
+      process.exit(0)
+    }
+
+    // Insert only new posts; continue on any individual errors
+    await Post.insertMany(newPosts, { ordered: false })
+    console.log(`✅ Created ${newPosts.length} sample posts`)
 
     console.log("🎉 Database seeding completed successfully!")
 

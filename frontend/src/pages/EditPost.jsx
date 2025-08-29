@@ -11,9 +11,13 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 import { getFilePreview, uploadFile } from "@/lib/appwrite/uploadImage"
-import React, { useEffect, useState } from "react"
-import ReactQuill from "react-quill"
-import "react-quill/dist/quill.snow.css"
+import React, { useEffect, useState, lazy, Suspense } from "react"
+
+// Lazy load ReactQuill to avoid compatibility issues
+const ReactQuill = lazy(() => import('react-quill'))
+
+// Import Quill styles
+import "react-quill/dist/quill.snow.css";
 import { useSelector } from "react-redux"
 import { useNavigate, useParams } from "react-router-dom"
 
@@ -36,7 +40,7 @@ const EditPost = () => {
   useEffect(() => {
     try {
       const fetchPost = async () => {
-        const res = await fetch(`/api/post/getposts?postId=${postId}`)
+        const res = await apiFetch(`/api/post/getposts?postId=${postId}`)
 
         const data = await res.json()
 
@@ -96,7 +100,7 @@ const EditPost = () => {
     console.log(formData._id)
 
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/post/updatepost/${postId}/${currentUser._id}`,
         {
           method: "PUT",
@@ -193,16 +197,18 @@ const EditPost = () => {
           />
         )}
 
-        <ReactQuill
-          theme="snow"
-          placeholder="Write something here..."
-          className="h-72  mb-12"
-          required
-          onChange={(value) => {
-            setFormData({ ...formData, content: value })
-          }}
-          value={formData.content}
-        />
+        <Suspense fallback={<div>Loading editor...</div>}>
+          <ReactQuill
+            theme="snow"
+            placeholder="Write something here..."
+            className="h-72  mb-12"
+            required
+            onChange={(value) => {
+              setFormData({ ...formData, content: value })
+            }}
+            value={formData.content}
+          />
+        </Suspense>
 
         <Button
           type="submit"
